@@ -1,0 +1,3 @@
+Salut,
+Quand tu auras un moment, est-ce que tu pourrais regarder pourquoi le script d'export plante ? Ce n'est pas urgent, mais il faudrait que ce soit réglé avant la fin du mois.
+Merci, Thomas

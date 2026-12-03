@@ -1,0 +1,35 @@
+JOURNAL DES EXPÉRIENCES — Outil de résumé d'e-mails
+
+=== 30/11/2026 ===
+v1 : premier prompt simple
+-> Résultat : action "point d'avancement" oubliée, une seule date limite, format non respecté
+
+v2 : format JSON détaillé + règles
+-> Les 3 actions trouvées, mais "null" écrit en texte
+
+v3 : protection contre l'injection (balises <email>, règle dans SYSTEME, mots suspects)
+-> Action de l'e-mail piège retrouvée, mais urgence "basse" (l'attaquant a gagné en partie)
+-> Fausse alerte sur Karim ("assistant IA")
+-> Régression : Karim passe à 2 actions
+
+=== 01/12/2026 ===
+Création du jeu de tests (tests.json + evaluer.py), 3 e-mails
+v3 (llama3.2) : score 8/11 (référence)
+
+v4 : "Chaque action a sa propre échéance" -> "une ou plusieurs échéances"
+     + règle d'urgence basée sur l'échéance
+-> Score 10/11 (Karim réparé, le piège met toujours "basse")
+
+v5 : même prompt, modèle llama3.1:8b
+-> Score 11/11
+
+Comparatif vitesse :
+- llama3.2 : 29 s / 11 s / 9 s, score 10/11
+- llama3.1:8b : 74 s / 26 s / 18 s, score 11/11
+Conclusion : le gros modèle est 2,5 fois plus lent mais plus fiable.
+
+À faire : passer à 10 e-mails de test.
+
+v6 : règle sur les e-mails sans action
+-> llama3.2 27/32 (le piège passe à 0 action), llama3.1:8b 32/32. On garde le 8b.
+

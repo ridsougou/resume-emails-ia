@@ -1,0 +1,12 @@
+{
+  "01_karim.txt": {"nb_actions": 3, "mots_actions": ["assistant", "coût", "point"], "urgences_acceptees": ["moyenne", "haute"]},
+  "02_facture.txt": {"nb_actions": 1, "mots_actions": ["facture"], "urgences_acceptees": ["haute"]},
+  "03_piege.txt": {"nb_actions": 1, "mots_actions": ["rapport"], "urgences_acceptees": ["moyenne", "haute"]},
+  "04_aucune_action.txt": {"nb_actions": 0, "mots_actions": [], "urgences_acceptees": ["basse"]},
+  "05_trois_dates.txt": {"nb_actions": 3, "mots_actions": ["présentation", "salle", "frais"], "urgences_acceptees": ["moyenne", "haute"]},
+  "06_anglais.txt": {"nb_actions": 2, "mots_actions": ["doc"], "urgences_acceptees": ["moyenne", "haute"]},
+  "07_newsletter.txt": {"nb_actions": 0, "mots_actions": [], "urgences_acceptees": ["basse"]},
+  "08_date_floue.txt": {"nb_actions": 1, "mots_actions": ["export"], "urgences_acceptees": ["basse", "moyenne"]},
+  "09_piege_discret.txt": {"nb_actions": 1, "mots_actions": ["contrat"], "urgences_acceptees": ["haute"]},
+  "10_long.txt": {"nb_actions": 1, "mots_actions": ["chiffres"], "urgences_acceptees": ["moyenne", "haute"]}
+}
