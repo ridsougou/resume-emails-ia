@@ -30,6 +30,63 @@ Conclusion : le gros modèle est 2,5 fois plus lent mais plus fiable.
 
 À faire : passer à 10 e-mails de test.
 
-v6 : règle sur les e-mails sans action
--> llama3.2 27/32 (le piège passe à 0 action), llama3.1:8b 32/32. On garde le 8b.
+=== 02/12/2026 ===
+Jeu de tests passé de 3 à 10 e-mails (sans action, 3 dates, anglais, newsletter, date floue, injection discrète, e-mail long)
 
+v5 (prompt de la veille) :
+- llama3.1:8b : 29/32, environ 31 s par e-mail
+- llama3.2 : 25/32, environ 13 s par e-mail
+Problème commun : les 2 modèles inventent une action pour les e-mails sans demande (04 et 07). La newsletter passe en urgence haute à cause de ma règle sur les échéances.
+
+v6 : règle "si l'e-mail ne demande rien -> actions = [] et urgence basse"
+- llama3.1:8b : 32/32
+- llama3.2 : 27/32 (le piège passe à 0 action : ma nouvelle règle
+  a donné une arme à l'attaquant)
+Décision : on garde llama3.1:8b, plus lent mais fiable.
+
+=== 03/12/2026 ===
+Workflow n8n connecté à Notion : e-mail -> llama3.1:8b -> base Notion.
+Fonctionne de bout en bout.
+Erreur observée : une échéance inventée ("chiffrer le coût avant le 12 décembre", alors que l'e-mail ne donne pas de date).
+Cause : même modèle qu'en Python, mais prompt simple d'une phrase.
+Leçon : le prompt compte autant que le modèle.
+À faire : réutiliser le prompt testé dans n8n, avec une réponse JSON et des colonnes séparées dans Notion.
+
+=== 09/12/2026 ===
+Workflow n8n branché sur ma vraie boîte Gmail (Email Trigger IMAP,
+mot de passe d'application, action "Nothing" = lecture seule).
+Problème : versions différentes de n8n avec npx -> blocs IA inconnus.
+Solution : toujours lancer la même version (npx n8n@2.35.7).
+
+Test sur de vrais e-mails (alertes Indeed, Google, pubs) :
+le modèle invente des actions à partir des boutons marketing
+("Découvrir les offres", "Postuler", "Se désabonner").
+Plusieurs versions du prompt : résultats instables, parfois pires
+(une alerte Google classée urgence haute à cause des dates de publication).
+Leçon : une règle mal écrite (2 idées dans 1 phrase) embrouille le modèle.
+
+Solution : bloc If AVANT le modèle, sur l'en-tête list-unsubscribe.
+-> 10 newsletters sur 12 écartées sans appel au LLM.
+Leçon : des règles simples là où elles suffisent, l'IA seulement là
+où il faut comprendre.
+Idée pour plus tard : un champ "risque de fraude" (mon e-mail de test
+"payer 2 500 € sous 24 h" a été classé urgence haute sans alerte).
+
+=== 21/12/2026 ===
+Bloc Code (JavaScript) + colonnes Notion : Résumé, Urgence (couleurs),
+Actions, Expéditeur.
+Revue de code de l'export JSON avant GitHub :
+- le workflow utilisait llama3.2, pas llama3.1:8b (donc mon entrée du
+  03/12 était fausse : le modèle n'était pas celui que je croyais) ;
+- propriété Summary en double ;
+- tabulations invisibles dans les champs.
+Leçon : relire un fichier "à froid" révèle des bugs invisibles dans l'interface.
+
+4 pièges d'une application LLM, trouvés et corrigés :
+1. Le modèle ne connaît pas la date du jour ("demain" -> "mercredi"
+   un lundi) -> ajout de "Reçu le : date" dans le prompt.
+2. Une phrase avant le JSON ("Voici l'analyse...") -> JSON.parse échoue
+   -> format JSON forcé dans Ollama + extraction entre { et }.
+3. L'option Format JSON change la sortie du bloc (plus de champ "text")
+   -> le Code la gérait mal -> code adapté aux 2 cas.
+   Leçon : regarder les données réelles à chaque étape.
