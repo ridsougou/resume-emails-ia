@@ -70,6 +70,23 @@ python evaluer.py
 
 ```
 
+## Version automatisée avec n8n
+
+Le dossier `n8n/` contient un workflow qui applique le même prompt aux vrais e-mails d'une boîte Gmail, et envoie les résultats dans une base Notion.
+
+**Gmail (IMAP) → Anti-doublons → Filtre newsletters → llama3.1:8b → Nettoyage → Notion**
+
+- **Anti-doublons** : chaque e-mail n'est traité qu'une fois, grâce à son `message-id`.
+- **Filtre newsletters** : les e-mails avec l'en-tête `list-unsubscribe` sont écartés avant le modèle. Plus fiable, plus rapide, et sans appel inutile au LLM.
+- **Nettoyage (JavaScript)** : extrait le JSON du modèle, normalise l'urgence et les dates, et ne plante jamais sur une réponse mal formée.
+- **Lecture seule** : le workflow ne modifie jamais la boîte mail.
+
+Leçons tirées des vrais e-mails :
+- les boutons marketing (« découvrir », « postuler ») étaient pris pour des actions → filtre par règle ;
+- le modèle ne connaît pas la date du jour → la date de réception est ajoutée au prompt ;
+- le modèle ajoutait parfois une phrase autour du JSON → format JSON forcé + extraction dans le code.
+
+Pour l'importer : dans n8n, **Import from file**, puis configurer ses propres connexions (Gmail, Ollama, Notion).
 
 
 \## Prochaines étapes
