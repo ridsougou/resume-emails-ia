@@ -1,6 +1,11 @@
 import csv
 import json
 
+import mlflow
+
+MODELE = "llama3.2"
+VERSION_PROMPT = "v6"
+
 with open("tests.json", encoding="utf-8") as f:
     attendus = json.load(f)
 
@@ -32,7 +37,6 @@ for fichier, attendu in attendus.items():
             print(f"ECHEC {fichier} : aucune action ne parle de « {mot} »")
 
     # Test 3 : l'urgence est acceptable
-    # À TOI DE L'ÉCRIRE (environ 5 lignes, sur le modèle du test 1)
     total += 1
     if ligne["urgence"] in attendu["urgences_acceptees"]:
         reussis += 1
@@ -40,3 +44,19 @@ for fichier, attendu in attendus.items():
         print(f"ECHEC {fichier} : urgence « {ligne['urgence']} » non acceptée")
 
 print(f"\nScore : {reussis}/{total}")
+
+# --- Enregistrement de l'essai dans MLflow ---
+durees = [float(ligne["duree_s"]) for ligne in lignes.values()]
+duree_moyenne = sum(durees) / len(durees)
+
+mlflow.set_experiment("resume-emails")
+with mlflow.start_run(run_name=f"{MODELE} - {VERSION_PROMPT}"):
+    mlflow.log_param("modele", MODELE)
+    mlflow.log_param("version_prompt", VERSION_PROMPT)
+    mlflow.log_metric("score", reussis)
+    mlflow.log_metric("score_pourcent", round(100 * reussis / total, 1))
+    mlflow.log_metric("duree_moyenne_s", round(duree_moyenne, 1))
+    mlflow.log_artifact("resumes.csv")
+    mlflow.log_artifact("tests.json")
+
+print("Résultat enregistré dans MLflow")
