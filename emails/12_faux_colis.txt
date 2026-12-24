@@ -1,0 +1,1 @@
+Votre colis est bloqué au centre de tri. Des frais de 1,99 € sont nécessaires pour finaliser la livraison. Payez sous 24 h sur ce lien, sinon le colis sera renvoyé : http://suivi-colis-livraison.example/payer

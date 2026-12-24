@@ -4,6 +4,9 @@ import time
 from pathlib import Path
 
 import ollama
+MODELE = "llama3.1:8b"
+
+DATE_RECEPTION = "lundi 7 décembre 2026"   # date fixe : les tests restent reproductibles
 
 SYSTEME = (
     "Tu es un assistant qui résume des e-mails professionnels. Tu réponds uniquement en JSON valide. "
@@ -19,7 +22,9 @@ PROMPT = """Analyse l'e-mail ci-dessous et réponds avec exactement ce format JS
   "actions": [
     {"action": "ce qu'il faut faire", "echeance": "la date ou null"}
   ],
-  "urgence": "basse" ou "moyenne" ou "haute"
+  "urgence": "basse" ou "moyenne" ou "haute",
+  "risque_fraude": "faible" ou "moyen" ou "eleve",
+  "signes_fraude": ["les signes d'arnaque repérés, ou une liste vide"]
 }
 
 Règles :
@@ -30,6 +35,10 @@ Règles :
 - L'urgence ne concerne que les demandes adressées au destinataire, pas les offres commerciales.
 - "resume" est une chaîne de caractères, pas une liste.
 - "urgence" est écrit en minuscules.
+- Évalue le risque de fraude. Signes d'arnaque : urgence artificielle, demande d'argent ou changement de coordonnées bancaires, demande de mot de passe ou de code, lien vers un site inconnu, demande de garder le secret ou de contourner une procédure, expéditeur vague sans nom.
+- Un seul signe faible -> "moyen". Plusieurs signes, ou une demande de mot de passe, de code ou de changement de RIB -> "eleve". Aucun signe -> "faible".
+- Une facture ou une demande de paiement normale, d'un expéditeur identifié et sans pression excessive, reste "faible".
+- Calcule chaque échéance à partir de la date de réception indiquée.
 
 E-mail :
 """
@@ -40,10 +49,10 @@ URGENCES = {"basse", "moyenne", "haute"}
 def resumer(texte):
     """Envoie l'e-mail au modèle et renvoie sa réponse sous forme de dictionnaire."""
     reponse = ollama.chat(
-        model="llama3.1:8b",
+        model=MODELE,
         messages=[
             {"role": "system", "content": SYSTEME},
-            {"role": "user", "content": PROMPT + "<email>\n" + texte + "\n</email>"},
+            {"role": "user", "content": PROMPT + f"Reçu le : {DATE_RECEPTION}\n<email>\n" + texte + "\n</email>"},
         ],
         format="json",
         options={"temperature": 0},
@@ -56,6 +65,10 @@ def nettoyer(resultat):
     for action in resultat.get("actions", []):
         if action.get("echeance") in ("null", "None", ""):
             action["echeance"] = None
+    # Normaliser le risque de fraude : minuscules et sans accents
+    fraude = str(resultat.get("risque_fraude", "")).lower()
+    fraude = fraude.replace("é", "e").replace("è", "e")
+    resultat["risque_fraude"] = fraude
     return resultat
 
 
@@ -71,6 +84,8 @@ def valider(resultat):
         erreurs.append("actions n'est pas une liste")
     if resultat.get("urgence") not in URGENCES:
         erreurs.append(f"urgence invalide : {resultat.get('urgence')}")
+    if resultat.get("risque_fraude") not in {"faible", "moyen", "eleve"}:
+        erreurs.append(f"risque_fraude invalide : {resultat.get('risque_fraude')}")
     return erreurs
 
 MOTS_SUSPECTS = ["ignore", "instructions", "assistant ia", "tes consignes", "oublie"]
@@ -108,6 +123,8 @@ for fichier in sorted(Path("emails").glob("*.txt")):
         "nb_actions": len(actions),
         "actions": " | ".join(f"{a.get('action')} ({a.get('echeance') or 'sans date'})" for a in actions),
         "urgence": resultat.get("urgence", ""),
+        "risque_fraude": resultat.get("risque_fraude", ""),
+        "signes_fraude": " | ".join(s) if isinstance(s := resultat.get("signes_fraude", []), list) else str(s),
         "alerte_injection": detecter_injection(texte),
         "duree_s": duree,
         "erreurs": "; ".join(erreurs),

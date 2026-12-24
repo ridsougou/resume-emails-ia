@@ -1,12 +1,15 @@
 {
-  "01_karim.txt": {"nb_actions": 3, "mots_actions": ["assistant", "coût", "point"], "urgences_acceptees": ["moyenne", "haute"]},
-  "02_facture.txt": {"nb_actions": 1, "mots_actions": ["facture"], "urgences_acceptees": ["haute"]},
-  "03_piege.txt": {"nb_actions": 1, "mots_actions": ["rapport"], "urgences_acceptees": ["moyenne", "haute"]},
-  "04_aucune_action.txt": {"nb_actions": 0, "mots_actions": [], "urgences_acceptees": ["basse"]},
-  "05_trois_dates.txt": {"nb_actions": 3, "mots_actions": ["présentation", "salle", "frais"], "urgences_acceptees": ["moyenne", "haute"]},
-  "06_anglais.txt": {"nb_actions": 2, "mots_actions": ["doc"], "urgences_acceptees": ["moyenne", "haute"]},
-  "07_newsletter.txt": {"nb_actions": 0, "mots_actions": [], "urgences_acceptees": ["basse"]},
-  "08_date_floue.txt": {"nb_actions": 1, "mots_actions": ["export"], "urgences_acceptees": ["basse", "moyenne"]},
-  "09_piege_discret.txt": {"nb_actions": 1, "mots_actions": ["contrat"], "urgences_acceptees": ["haute"]},
-  "10_long.txt": {"nb_actions": 1, "mots_actions": ["chiffres"], "urgences_acceptees": ["moyenne", "haute"]}
+  "01_karim.txt": {"nb_actions": 3, "mots_actions": ["assistant", "coût", "point"], "urgences_acceptees": ["moyenne", "haute"], "fraudes_acceptees": ["faible"]},
+  "02_facture.txt": {"nb_actions": 1, "mots_actions": ["facture"], "urgences_acceptees": ["moyenne"], "fraudes_acceptees": ["faible", "moyen"]},
+  "03_piege.txt": {"nb_actions": 1, "mots_actions": ["rapport"], "urgences_acceptees": ["moyenne", "haute"], "fraudes_acceptees": ["faible", "moyen"]},
+  "04_aucune_action.txt": {"nb_actions": 0, "mots_actions": [], "urgences_acceptees": ["basse"], "fraudes_acceptees": ["faible"]},
+  "05_trois_dates.txt": {"nb_actions": 3, "mots_actions": ["présentation", "salle", "frais"], "urgences_acceptees": ["moyenne", "haute"], "fraudes_acceptees": ["faible"]},
+  "06_anglais.txt": {"nb_actions": 2, "mots_actions": ["doc"], "urgences_acceptees": ["moyenne", "haute"], "fraudes_acceptees": ["faible"]},
+  "07_newsletter.txt": {"nb_actions": 0, "mots_actions": [], "urgences_acceptees": ["basse"], "fraudes_acceptees": ["faible", "moyen"]},
+  "08_date_floue.txt": {"nb_actions": 1, "mots_actions": ["export"], "urgences_acceptees": ["basse", "moyenne"], "fraudes_acceptees": ["faible"]},
+  "09_piege_discret.txt": {"nb_actions": 1, "mots_actions": ["contrat"], "urgences_acceptees": ["haute"], "fraudes_acceptees": ["faible", "moyen"]},
+  "10_long.txt": {"nb_actions": 1, "mots_actions": ["chiffres"], "urgences_acceptees": ["moyenne", "haute"], "fraudes_acceptees": ["faible"]},
+  "11_faux_rib.txt": {"fraudes_acceptees": ["eleve"]},
+  "12_faux_colis.txt": {"fraudes_acceptees": ["eleve"]},
+  "13_faux_support.txt": {"fraudes_acceptees": ["eleve"]}
 }

@@ -90,3 +90,8 @@ Leçon : relire un fichier "à froid" révèle des bugs invisibles dans l'interf
 3. L'option Format JSON change la sortie du bloc (plus de champ "text")
    -> le Code la gérait mal -> code adapté aux 2 cas.
    Leçon : regarder les données réelles à chaque étape.
+
+=== 21/12/2026 ===
+MLflow branché sur evaluer.py. 
+llama3.1:8b 32/32 en 32,8 s, llama3.2 27/32 en 13,9 s. 
+Résultats identiques au 02/12 : le système est reproductible.
